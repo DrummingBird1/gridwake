@@ -1,0 +1,13 @@
+{
+  "format": "gridwake-save",
+  "version": 1,
+  "data": {
+    "settings": {
+      "language": "he",
+      "volumes": { "master": 0.8, "music": 0.4, "sfx": 0.75, "ui": 0.7, "voice": 0.9 },
+      "muted": false,
+      "reducedMotion": true
+    },
+    "stats": { "arenaVisits": 4, "arenaClears": 2, "arenaBestTicks": 1520 }
+  }
+}

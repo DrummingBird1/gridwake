@@ -1,0 +1,1099 @@
+/* Gridwake shell styles. Logical properties only (inline/block), so the
+   layout follows the document direction. System fonts until the OFL font
+   files are added. */
+
+:root {
+  --bg: #05060f;
+  --panel: rgb(10 12 28 / 0.86);
+  --line: #1f3550;
+  --text: #e8f3ff;
+  --muted: #8aa3bf;
+  --accent: #35f2ff;
+  --accent-2: #ff2d95;
+  --warm: #ffb347;
+  --font: 'Segoe UI', 'Noto Sans Hebrew', 'Noto Sans', Arial, sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  /* Text size setting: scales every rem in the menus, HUD and boards. */
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+/* High contrast: opaque panels, brighter secondary text and lines, solid outlines. */
+:root.high-contrast {
+  --panel: rgb(4 6 14);
+  --line: #6f8fb4;
+  --muted: #d4e2f2;
+  --text: #ffffff;
+}
+
+:root.high-contrast :focus-visible,
+:root.high-contrast .menu-item.is-focused {
+  outline: 3px solid var(--warm);
+  outline-offset: 2px;
+}
+
+html,
+body {
+  margin: 0;
+  block-size: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  overflow: hidden;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 120%, rgb(255 45 149 / 0.22), transparent 60%),
+    radial-gradient(ellipse at 50% -20%, rgb(53 242 255 / 0.14), transparent 55%),
+    var(--bg);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.world {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.world-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* ---- Menus ---- */
+
+.menu-root {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(3 4 10 / 0.35);
+  backdrop-filter: blur(2px);
+}
+
+.menu-panel {
+  inline-size: min(34rem, 92vw);
+  max-block-size: 92vh;
+  overflow: auto;
+  padding: 2rem 2.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 6px;
+  box-shadow: 0 0 40px rgb(53 242 255 / 0.12);
+}
+
+.menu-title {
+  margin: 0;
+  font-size: 2.4rem;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  text-shadow: 0 0 18px rgb(53 242 255 / 0.55);
+}
+
+.menu-subtitle {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-block: 1.5rem 1rem;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  inline-size: 100%;
+  padding: 0.7rem 1rem;
+  font: inherit;
+  font-size: 1.1rem;
+  text-align: start;
+  color: var(--text);
+  background: rgb(255 255 255 / 0.03);
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  outline: none;
+}
+
+.menu-item.is-focused {
+  background: rgb(53 242 255 / 0.12);
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+:root[dir='rtl'] .menu-item.is-focused {
+  box-shadow: inset -3px 0 0 var(--accent);
+}
+
+.menu-item__label {
+  flex: 1;
+}
+
+.menu-item__value {
+  min-inline-size: 3.5rem;
+  text-align: end;
+  color: var(--warm);
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-slider {
+  position: relative;
+  inline-size: 9rem;
+  block-size: 0.5rem;
+  background: rgb(255 255 255 / 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.menu-slider__fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: linear-gradient(to right, var(--accent), var(--accent-2));
+  border-radius: 999px;
+}
+
+:root[dir='rtl'] .menu-slider__fill {
+  background: linear-gradient(to left, var(--accent), var(--accent-2));
+}
+
+.menu-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* ---- Menu additions ---- */
+
+.menu-eyebrow {
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--warm);
+  margin-block-end: 0.3rem;
+}
+
+.menu-body {
+  margin: 1rem 0 0;
+  line-height: 1.6;
+  max-inline-size: 60ch;
+}
+
+.menu-item.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.hub-map {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 42vh;
+  margin-block-start: 1rem;
+}
+
+.hub-map__bg {
+  fill: #070a14;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.hub-map__block {
+  fill: #141a2b;
+}
+
+.hub-map__block.is-lit {
+  fill: #ffb347;
+  opacity: 0.75;
+}
+
+.hub-map__route {
+  fill: none;
+  stroke: #2a3d5c;
+  stroke-width: 2.5;
+  stroke-dasharray: 6 5;
+}
+
+.hub-map__route.is-done {
+  stroke: var(--accent);
+  stroke-dasharray: none;
+}
+
+.hub-map__site circle {
+  fill: #0d1324;
+  stroke: #3a4766;
+  stroke-width: 2;
+}
+
+.hub-map__site text {
+  fill: var(--muted);
+  font: 700 11px var(--font);
+}
+
+.hub-map__site.is-open circle,
+.hub-map__site.is-next circle {
+  stroke: var(--accent);
+}
+
+.hub-map__site.is-next circle {
+  fill: rgb(53 242 255 / 0.25);
+}
+
+.hub-map__site.is-done circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.hub-map__site.is-done text,
+.hub-map__site.is-next text,
+.hub-map__site.is-open text {
+  fill: var(--text);
+}
+
+.hub-map__site.is-done text {
+  fill: #04121a;
+}
+
+/* ---- Mission HUD ---- */
+
+.mission-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  text-shadow: 0 0 8px rgb(0 0 0 / 0.9);
+}
+
+.mission-hud__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+/* A soft panel behind HUD text, so it stays readable over a lit city. */
+.mission-hud__top > div:first-child,
+.mission-hud__clock:not(:empty),
+.mission-hud__bottom {
+  background: rgb(5 6 15 / 0.55);
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+}
+
+.mission-hud__bottom {
+  align-self: flex-start;
+}
+
+.mission-hud__title {
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--warm);
+}
+
+.mission-hud__objective {
+  font-size: 1.2rem;
+}
+
+.mission-hud__status {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mission-hud__clock {
+  font-size: 1.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.mission-hud__clock.is-low {
+  color: #ff5a6e;
+}
+
+.mission-hud__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.mission-hud__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  inline-size: min(22rem, 60vw);
+}
+
+.hud-meter {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.hud-meter__track {
+  position: relative;
+  block-size: 0.55rem;
+  background: rgb(255 255 255 / 0.1);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.hud-meter__fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.hud-meter--warm .hud-meter__fill {
+  background: var(--warm);
+}
+
+.hud-meter--danger .hud-meter__fill {
+  background: #ff5a6e;
+}
+
+.mission-hud__hint {
+  max-inline-size: 70rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---- Puzzle board (never mirrored) ---- */
+
+.mode-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgb(53 242 255 / 0.08), transparent 60%),
+    var(--bg);
+}
+
+.pipe-board {
+  display: grid;
+  grid-template-columns: 2.2rem auto 2.2rem;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.pipe-board__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), min(9vmin, 5.5rem));
+  grid-template-rows: repeat(var(--rows), min(9vmin, 5.5rem));
+  gap: 4px;
+}
+
+.pipe-board__ports {
+  display: grid;
+  grid-template-rows: repeat(var(--rows), min(9vmin, 5.5rem));
+  gap: 4px;
+}
+
+.pipe-port {
+  align-self: center;
+  block-size: 1.4rem;
+  border-radius: 4px;
+}
+
+.pipe-port--source {
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+}
+
+.pipe-port--sink {
+  background: var(--warm);
+  box-shadow: 0 0 14px var(--warm);
+}
+
+.pipe-tile {
+  background: #0c1120;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pipe-tile svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.pipe-tile__pipe {
+  fill: none;
+  stroke: #3a4766;
+  stroke-width: 16;
+  stroke-linecap: round;
+}
+
+.pipe-tile__hub {
+  fill: #3a4766;
+}
+
+.pipe-tile.is-flowing .pipe-tile__pipe {
+  stroke: var(--accent);
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+
+.pipe-tile.is-flowing .pipe-tile__hub {
+  fill: var(--accent);
+}
+
+.pipe-tile.is-cursor {
+  border-color: var(--warm);
+  box-shadow: inset 0 0 0 2px var(--warm);
+}
+
+.pipe-board.is-solved .pipe-tile.is-flowing .pipe-tile__pipe {
+  stroke: var(--warm);
+}
+
+/* ---- Breach terminal (the terminal follows the page direction; boards never mirror) ---- */
+
+.breach {
+  display: grid;
+  grid-template-columns: minmax(15rem, 22rem) auto;
+  gap: 1.5rem;
+  align-items: center;
+  max-inline-size: 96vw;
+}
+
+.breach.is-paused {
+  opacity: 0.5;
+}
+
+.breach__terminal {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  padding: 1rem;
+  font-family: Consolas, 'Cascadia Mono', 'Noto Sans Mono', monospace;
+}
+
+.breach[data-alarm='2'] .breach__terminal,
+.breach[data-alarm='3'] .breach__terminal,
+.breach.is-traced .breach__terminal {
+  border-inline-start-color: var(--accent-2);
+}
+
+.breach__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+.breach__nodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.breach-node {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr auto;
+  gap: 0.5rem;
+  inline-size: 100%;
+  padding: 0.45rem 0.6rem;
+  background: #0c1120;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.breach-node__index {
+  color: var(--muted);
+}
+
+.breach-node__state {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.breach-node.is-next .breach-node__state {
+  color: var(--accent);
+}
+
+.breach-node.is-done {
+  border-color: var(--warm);
+}
+
+.breach-node.is-done .breach-node__state {
+  color: var(--warm);
+}
+
+.breach-node.is-locked {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.breach-node.is-cursor,
+.breach-node.is-active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.breach__log {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0.6rem 0 0;
+  border-block-start: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--muted);
+  min-block-size: 8.5rem;
+}
+
+.breach__line::before {
+  content: '> ';
+  color: var(--line);
+}
+
+.breach__line--cracked,
+.breach__line--done {
+  color: var(--warm);
+}
+
+.breach__line--mistake,
+.breach__line--failed,
+.breach__line--traced {
+  color: var(--accent-2);
+}
+
+.breach__stage {
+  display: grid;
+  place-items: center;
+  min-inline-size: min(60vw, 40rem);
+  min-block-size: min(60vh, 26rem);
+}
+
+.breach__idle {
+  color: var(--muted);
+}
+
+/* Decode */
+
+.cipher-board {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+}
+
+.cipher-board__row {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+}
+
+.cipher-board__label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.cipher-board__text {
+  font-family: Consolas, 'Cascadia Mono', 'Noto Sans Mono', monospace;
+  font-size: clamp(1.4rem, 4vmin, 2.4rem);
+  letter-spacing: 0.25em;
+  color: var(--accent);
+}
+
+.cipher-board.is-solved .cipher-board__text {
+  color: var(--warm);
+}
+
+.cipher-board__hint {
+  margin: 0;
+  color: var(--warm);
+}
+
+.cipher-board__controls {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.cipher-board__turn,
+.cipher-board__commit {
+  background: #0c1120;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cipher-board__turn {
+  inline-size: 3rem;
+  block-size: 3rem;
+  padding: 0.5rem;
+}
+
+.cipher-board__turn svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cipher-board__dial {
+  min-inline-size: 6.5rem;
+  text-align: center;
+  font-family: Consolas, 'Cascadia Mono', 'Noto Sans Mono', monospace;
+  font-size: 1.2rem;
+}
+
+.cipher-board__commit {
+  padding: 0.7rem 1.2rem;
+  border-color: var(--warm);
+  color: var(--warm);
+}
+
+/* Recall: each node has its own glyph; lit and cursor differ by outline and fill, not hue alone */
+
+.recall-board {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: center;
+}
+
+.recall-board__status {
+  margin: 0;
+  color: var(--muted);
+}
+
+.recall-board__grid {
+  display: grid;
+  grid-template-columns: repeat(3, min(13vmin, 6.5rem));
+  grid-template-rows: repeat(3, min(13vmin, 6.5rem));
+  gap: 0.6rem;
+}
+
+.recall-node {
+  padding: 0.6rem;
+  background: #0c1120;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.recall-node svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: #3a4766;
+}
+
+.recall-node .glyph-ring {
+  fill: none;
+  stroke: #3a4766;
+  stroke-width: 8;
+}
+
+.recall-node.is-cursor {
+  border-color: var(--warm);
+  border-style: dashed;
+}
+
+.recall-node.is-lit {
+  background: rgb(53 242 255 / 0.18);
+  border-color: var(--accent);
+  box-shadow: 0 0 18px var(--accent);
+}
+
+.recall-node.is-lit svg {
+  fill: var(--accent);
+  transform: scale(1.12);
+}
+
+.recall-node.is-lit .glyph-ring {
+  stroke: var(--accent);
+}
+
+.recall-board.is-watching .recall-node {
+  cursor: default;
+}
+
+.recall-board__dots {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.recall-board__dots span {
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+}
+
+.recall-board__dots span.is-done {
+  background: var(--warm);
+  border-color: var(--warm);
+}
+
+/* Crawl: head, body, packet, wall, sentinel and power-ups are different shapes */
+
+.worm-board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), min(3.6vmin, 1.7rem));
+  grid-template-rows: repeat(var(--rows), min(3.6vmin, 1.7rem));
+  gap: 1px;
+  padding: 4px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.worm-wrap {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: center;
+}
+
+.worm-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 3.2rem);
+  grid-template-areas: '. up .' 'left . right' '. down .';
+  gap: 0.3rem;
+}
+
+.worm-pad button {
+  block-size: 3.2rem;
+  padding: 0.5rem;
+  background: #0c1120;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.worm-pad svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  fill: var(--accent);
+}
+
+.worm-pad__up { grid-area: up; }
+.worm-pad__down { grid-area: down; }
+.worm-pad__left { grid-area: left; }
+.worm-pad__right { grid-area: right; }
+
+.worm-cell {
+  position: relative;
+  background: #080c18;
+}
+
+.worm-cell.is-body {
+  background: rgb(53 242 255 / 0.55);
+  border-radius: 3px;
+}
+
+.worm-cell.is-head {
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.worm-board.is-phase .worm-cell.is-head {
+  outline: 2px dashed var(--warm);
+  outline-offset: 1px;
+}
+
+.worm-cell.is-packet::before {
+  content: '';
+  position: absolute;
+  inset: 22%;
+  background: var(--warm);
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px var(--warm);
+}
+
+.worm-cell.is-wall {
+  background: repeating-linear-gradient(45deg, var(--accent-2) 0 3px, #2a0a1c 3px 6px);
+}
+
+.worm-cell.is-sentinel::before,
+.worm-cell.is-sentinel::after {
+  content: '';
+  position: absolute;
+  inset-block: 10%;
+  inset-inline-start: calc(50% - 2px);
+  inline-size: 4px;
+  background: var(--accent-2);
+  transform: rotate(45deg);
+}
+
+.worm-cell.is-sentinel::after {
+  transform: rotate(-45deg);
+}
+
+.worm-cell.is-power::before {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  border: 3px solid var(--text);
+  border-radius: 50%;
+}
+
+.worm-cell.is-power-phase::before {
+  border-style: dashed;
+}
+
+.worm-cell.is-power-trim::before {
+  border-radius: 0;
+}
+
+.worm-board.is-crashed {
+  border-color: var(--accent-2);
+}
+
+@media (max-width: 900px) {
+  .breach {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Touch controls (never mirrored; only the pause button takes touches) ---- */
+
+.touch-controls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.touch-controls__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.touch-stick-area,
+.touch-button {
+  position: absolute;
+}
+
+.touch-stick {
+  position: absolute;
+  inline-size: 7rem;
+  block-size: 7rem;
+  border-radius: 50%;
+  border: 2px solid rgb(53 242 255 / 0.4);
+  background: rgb(10 12 28 / 0.25);
+  transform: translate(-50%, -50%);
+}
+
+.touch-stick-area.is-active .touch-stick {
+  border-color: var(--accent);
+}
+
+.touch-stick__knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: 50%;
+  background: rgb(53 242 255 / 0.5);
+  transform: translate(-50%, -50%);
+}
+
+.touch-button {
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  border: 2px solid rgb(255 179 71 / 0.6);
+  background: rgb(10 12 28 / 0.45);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  user-select: none;
+}
+
+.touch-button.is-held {
+  background: rgb(255 179 71 / 0.45);
+}
+
+.touch-pause {
+  position: absolute;
+  inset-block-start: 0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  padding: 0.5rem 1.2rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font: inherit;
+  touch-action: none;
+}
+
+.touch-play .mission-hud__hint {
+  display: none;
+}
+
+.touch-play .mission-hud__bottom {
+  position: absolute;
+  inset-block-start: 3.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  inline-size: min(16rem, 40vw);
+}
+
+.touch-play .mission-hud__panel,
+:root[dir='rtl'].touch-play .mission-hud__panel {
+  top: 3.4rem;
+  bottom: auto;
+  left: 1rem;
+  right: auto;
+  width: min(9rem, 20vw);
+}
+
+/* ---- Small screens (phones) ---- */
+
+@media (max-width: 700px), (max-height: 500px) {
+  .menu-panel {
+    inline-size: 100vw;
+    max-block-size: 100vh;
+    padding: 1rem 1.1rem;
+    border-radius: 0;
+  }
+
+  .menu-item {
+    min-block-size: 2.75rem;
+  }
+
+  .recall-board__grid {
+    grid-template-columns: repeat(3, 4.5rem);
+    grid-template-rows: repeat(3, 4.5rem);
+  }
+
+  .cipher-board__text {
+    font-size: 1.3rem;
+    letter-spacing: 0.15em;
+  }
+}
+
+/* ---- Toasts ---- */
+
+.toasts {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.toast {
+  max-inline-size: 26rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--warm);
+  border-radius: 4px;
+  transition: opacity 0.4s;
+}
+
+.toast.is-leaving {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}
+
+/* ---- Minimap (never mirrored) ---- */
+
+/* The panel itself is never mirrored (dir=ltr), so its side is set from the
+   page direction: always opposite the bars, which sit at the inline start. */
+.mission-hud__panel {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  width: min(12rem, 26vw);
+}
+
+:root[dir='rtl'] .mission-hud__panel {
+  right: auto;
+  left: 1rem;
+}
+
+.minimap {
+  display: block;
+  inline-size: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgb(5 6 15 / 0.7);
+}
+
+.minimap__bg {
+  fill: rgb(10 14 28 / 0.6);
+}
+
+.minimap__solid {
+  fill: #27304a;
+}
+
+.minimap__player {
+  fill: var(--accent);
+}
+
+.minimap__enemy {
+  fill: #ff4d6a;
+}
+
+.minimap__enemy.is-brute {
+  fill: #ff2d95;
+}
+
+.minimap__pickup {
+  fill: #6dff9a;
+}
+
+.minimap__pickup.is-shard {
+  fill: #ffe066;
+}
+
+.minimap__goal {
+  fill: none;
+  stroke: #6dff9a;
+  stroke-width: 1.2;
+}

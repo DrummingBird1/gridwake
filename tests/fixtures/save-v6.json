@@ -1,0 +1,28 @@
+{
+  "format": "gridwake-save",
+  "version": 6,
+  "data": {
+    "settings": {
+      "language": "en",
+      "volumes": { "master": 0.7, "music": 0.5, "sfx": 0.8, "ui": 0.7, "voice": 0.9 },
+      "muted": false,
+      "reducedMotion": false,
+      "assist": false,
+      "textScale": 1.15,
+      "highContrast": false,
+      "quality": "low"
+    },
+    "stats": {
+      "arenaVisits": 1,
+      "arenaClears": 0,
+      "arenaBestTicks": 0,
+      "jobs": {}
+    },
+    "campaign": {
+      "completed": ["d1-arrive", "d1-purge"],
+      "choices": { "d1-access": "allow" }
+    },
+    "garage": { "credits": 300, "upgrades": {}, "vans": ["courier"], "van": "courier" },
+    "tutorial": ["drive", "combat"]
+  }
+}

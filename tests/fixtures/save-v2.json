@@ -1,0 +1,17 @@
+{
+  "format": "gridwake-save",
+  "version": 2,
+  "data": {
+    "settings": {
+      "language": "en",
+      "volumes": { "master": 0.7, "music": 0.5, "sfx": 0.8, "ui": 0.6, "voice": 0.9 },
+      "muted": false,
+      "reducedMotion": false
+    },
+    "stats": { "arenaVisits": 2, "arenaClears": 1, "arenaBestTicks": 1600 },
+    "campaign": {
+      "completed": ["d1-arrive", "d1-purge"],
+      "choices": { "d1-access": "allow" }
+    }
+  }
+}

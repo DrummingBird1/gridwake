@@ -1,0 +1,24 @@
+{
+  "format": "gridwake-save",
+  "version": 4,
+  "data": {
+    "settings": {
+      "language": "en",
+      "volumes": { "master": 0.8, "music": 0.6, "sfx": 0.8, "ui": 0.7, "voice": 0.9 },
+      "muted": false,
+      "reducedMotion": false
+    },
+    "stats": {
+      "arenaVisits": 2,
+      "arenaClears": 1,
+      "arenaBestTicks": 3000,
+      "jobs": { "breach-relay": { "bestTicks": 9000, "bestScore": 500, "finishes": 1 } }
+    },
+    "campaign": {
+      "completed": ["d1-arrive", "d1-purge", "d1-breach", "d1-hold", "d2-arrive", "d2-purge"],
+      "choices": { "d1-access": "allow", "d1-memory": "share", "d2-route": "trust" }
+    },
+    "garage": { "credits": 140, "upgrades": { "plating": 1, "cloak": 1 }, "vans": ["courier", "skimmer"], "van": "skimmer" },
+    "tutorial": ["drive", "combat"]
+  }
+}

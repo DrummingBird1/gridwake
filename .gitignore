@@ -1,0 +1,70 @@
+# local notes stay local
+*.local.md
+
+# older builds and kept releases stay local
+/archive/
+/releases/
+
+# private banned-name list for the clean-room check (names that must not be committed)
+/clean-room.local.json
+
+# --- shared ignore block ---
+node_modules/
+.pnpm-store/
+.venv/
+venv/
+__pycache__/
+dist/
+build/
+.next/
+.cache/
+coverage/
+.gradle/
+.idea/
+.vs/
+Library/
+Temp/
+Intermediate/
+Binaries/
+DerivedDataCache/
+Saved/
+Builds/
+.vercel/
+.claude/settings.local.json
+.claude/worktrees/
+# secrets stay local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.ppk
+id_rsa*
+*secret*
+*credential*
+# noise and large binaries
+*.log
+*.tmp
+desktop.ini
+Thumbs.db
+.DS_Store
+*.zip
+*.7z
+*.rar
+*.apk
+*.aab
+*.exe
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.flac
+*.psd
+*.safetensors
+*.gguf
+*.ckpt
+# --- end shared block ---

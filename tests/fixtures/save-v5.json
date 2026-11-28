@@ -1,0 +1,27 @@
+{
+  "format": "gridwake-save",
+  "version": 5,
+  "data": {
+    "settings": {
+      "language": "he",
+      "volumes": { "master": 0.8, "music": 0.5, "sfx": 0.8, "ui": 0.7, "voice": 0.9 },
+      "muted": false,
+      "reducedMotion": true,
+      "assist": true,
+      "textScale": 1.3,
+      "highContrast": true
+    },
+    "stats": {
+      "arenaVisits": 3,
+      "arenaClears": 1,
+      "arenaBestTicks": 2900,
+      "jobs": { "job-gates": { "bestTicks": 3700, "bestScore": 2100, "finishes": 4 } }
+    },
+    "campaign": {
+      "completed": ["d1-arrive", "d1-purge", "d1-breach", "d1-hold", "d2-arrive", "d2-purge", "d2-breach", "d2-hold", "d3-arrive"],
+      "choices": { "d1-access": "ask", "d1-memory": "keep", "d2-route": "limit", "d2-ledger": "fix", "d3-plan": "together" }
+    },
+    "garage": { "credits": 410, "upgrades": { "armour": 2, "scrap": 1 }, "vans": ["courier", "ridgeback"], "van": "ridgeback" },
+    "tutorial": ["drive", "combat", "hack", "defense"]
+  }
+}

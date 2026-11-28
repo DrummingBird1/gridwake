@@ -1,0 +1,17 @@
+{
+  "$comment": "Names and brands that must never appear in this repository's files. Matching ignores case unless listed under caseSensitive. Separators (space, dash, underscore) are optional between words. Extra private terms can go in clean-room.local.json (git-ignored) with the same shape.",
+  "caseSensitive": ["GTA", "WASTED"],
+  "caseInsensitive": [
+    "grand theft",
+    "rockstar games",
+    "minecraft",
+    "mojang",
+    "plants vs",
+    "popcap",
+    "nexus 7",
+    "need for speed",
+    "cyberpunk 2077",
+    "tron legacy",
+    "blade runner"
+  ]
+}

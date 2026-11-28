@@ -1,0 +1,4 @@
+{
+  "$comment": "Every non-code asset in the repository (fonts, SVG art, data blobs) must be listed here with where it came from and its license. Allowed licenses: original, OFL-1.1, CC0-1.0. Checked by scripts/clean-room-check.mjs.",
+  "assets": []
+}
