@@ -70,3 +70,5 @@ The code, graphics and sound are original or generated in code. Any non-code ass
 ## License
 
 Gridwake is released under the MIT License (see [`LICENSE`](LICENSE)). Three.js has its own MIT license; the build writes its text to `dist/licenses.txt`.
+
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
