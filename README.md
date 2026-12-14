@@ -67,6 +67,10 @@ TypeScript, [Three.js](https://threejs.org/), Vite and Vitest. Game rules and si
 
 The code, graphics and sound are original or generated in code. Any non-code asset has to be listed in `PROVENANCE.json`, and `pnpm clean-room` checks this.
 
+## Deploy
+
+Vercel deploys from its Git integration as before. Every push to the default branch also deploys to Cloudflare Pages (project `gridwake`) through `.github/workflows/cloudflare-pages.yml`, which builds the site and uploads `dist/`. The workflow needs the repository secrets `CLOUDFLARE_API_TOKEN` (permission "Cloudflare Pages: Edit") and `CLOUDFLARE_ACCOUNT_ID`; without them it builds and skips the upload.
+
 ## License
 
 Gridwake is released under the MIT License (see [`LICENSE`](LICENSE)). Three.js has its own MIT license; the build writes its text to `dist/licenses.txt`.

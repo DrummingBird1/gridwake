@@ -1,0 +1,61 @@
+# Deploys this site to Cloudflare Pages in addition to Vercel (Vercel keeps
+# deploying from its own Git integration; nothing here touches it).
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN (permission
+# "Cloudflare Pages: Edit") and CLOUDFLARE_ACCOUNT_ID. Without them the job
+# still builds and skips the upload, so it never fails on a missing secret.
+name: Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CF_PAGES_PROJECT: gridwake
+  CF_PAGES_PRODUCTION_BRANCH: main
+  OUTPUT_DIR: dist
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # pnpm version comes from "packageManager" in package.json.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run build
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Cloudflare secrets are not set: built the site, skipped the upload."
+            exit 0
+          fi
+          # Creates the Pages project on the first run; later runs just reuse it.
+          npx --yes wrangler@4 pages project create "$CF_PAGES_PROJECT" \
+            --production-branch="$CF_PAGES_PRODUCTION_BRANCH" >/dev/null 2>&1 || true
+          npx --yes wrangler@4 pages deploy "$OUTPUT_DIR" \
+            --project-name="$CF_PAGES_PROJECT" \
+            --branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" \
+            --commit-hash="$GITHUB_SHA" --commit-dirty=true
