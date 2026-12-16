@@ -12,6 +12,8 @@ import { createField, FIELD, stepField, traceLevel, WEAPONS, type FieldCall, typ
 import { FieldView } from './view/field-view';
 
 const SOUNDS: Partial<Record<FieldEvent, Parameters<ModeContext['sound']>[0]>> = {
+  'runner-spent': 'checkpoint',
+  'runner-reset': 'reset',
   fire: 'fire',
   scatter: 'scatter',
   hit: 'hit',
@@ -92,7 +94,7 @@ export class FieldMode implements GameMode<PlayFrame, MissionOutcome> {
       if (cue) this.ctx.sound(cue);
     }
     const s = this.state;
-    if (s.outcome === 'done') return { success: true, ticks: s.ticks, score: s.resets * 100 + s.shards * 150 };
+    if (s.outcome === 'done') return { success: true, ticks: s.ticks, score: s.resets * 100 + s.shards * 150 + (s.runner ? Math.max(0, Math.round((s.limit - s.ticks) / 6)) : 0) };
     if (s.outcome === 'down') return { success: false, reason: 'down', ticks: s.ticks };
     if (s.outcome === 'timeout') return { success: false, reason: 'timeout', ticks: s.ticks };
     return undefined;
@@ -114,7 +116,7 @@ export class FieldMode implements GameMode<PlayFrame, MissionOutcome> {
         .filter((e) => e.poweringDown === 0)
         .map((e) => ({ x: e.x, y: e.y, kind: e.kind, shown: marked || e.seesPlayer || Math.hypot(e.x - s.x, e.y - s.y) < 10 })),
       pickups: s.pickups.filter((p) => !p.taken),
-      goal: s.objective === 'salvage' && s.shards >= s.shardGoal ? s.extraction : null,
+      goal: s.runner && s.runner.status !== 'reset' ? { x: s.runner.x, y: s.runner.y } : s.objective === 'salvage' && s.shards >= s.shardGoal ? s.extraction : null,
     });
     const gun = s.weapons[s.weapon];
     const weaponLine = gun.reloading > 0 ? t('field.reloading', { weapon: t(`field.weapon.${s.weapon}` as MessageKey) }) : t('field.ammo', {
@@ -125,7 +127,9 @@ export class FieldMode implements GameMode<PlayFrame, MissionOutcome> {
     const traceText = t(`field.trace.${traceLevel(s.trace)}` as MessageKey);
     const left = s.enemies.filter((e) => e.poweringDown === 0).length + s.queue.length;
     const objective =
-      s.objective === 'sweep'
+      s.runner
+        ? t(s.runner.status === 'fleeing' ? 'field.runner.chase' : 'field.runner.reset')
+        : s.objective === 'sweep'
         ? t('field.sweep.objective', { wave: s.wave + 1, waves: s.waves.length, left })
         : s.shards < s.shardGoal
           ? t('field.salvage.objective', { n: s.shards, total: s.shardGoal })
@@ -139,6 +143,7 @@ export class FieldMode implements GameMode<PlayFrame, MissionOutcome> {
       meters: [
         { label: t('field.armour'), value: s.armour / FIELD.armourMax, tone: 'cool' },
         { label: t('field.traceMeter'), value: s.trace / 100, tone: 'danger' },
+        ...(s.runner ? [{ label: t('field.runner.breath'), value: s.runner.stamina / 100, tone: 'warm' as const }] : []),
       ],
       hint: t('field.hint'),
     });

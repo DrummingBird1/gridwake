@@ -19,6 +19,7 @@ import {
   Raycaster,
   Scene,
   SphereGeometry,
+  TorusGeometry,
   Vector2,
   Vector3,
 } from 'three';
@@ -89,6 +90,7 @@ export class FieldView {
   private readonly flashes: Array<Mesh<BoxGeometry, MeshBasicMaterial>>;
   private readonly pickups: Array<Mesh<OctahedronGeometry, MeshBasicMaterial>> = [];
   private readonly goal: Mesh<CylinderGeometry, MeshBasicMaterial>;
+  private readonly runner = new Group();
   private readonly solids: readonly Solid3[];
   private readonly raycaster = new Raycaster();
   private readonly ground = new Plane(new Vector3(0, 1, 0), 0);
@@ -132,6 +134,22 @@ export class FieldView {
     pack.position.set(0, 0.95, 0.3);
     this.player.add(suit, visor, pack);
     this.scene.add(this.player);
+    // The runner: a civilian in a hooded coat, a ring that marks the implant, a beam to find them by.
+    const coat = new Mesh(new CylinderGeometry(0.3, 0.42, 1.35, 12), new MeshStandardMaterial({ color: 0x4a2140, roughness: 0.6 }));
+    coat.position.y = 0.75;
+    const hood = new Mesh(new SphereGeometry(0.26, 12, 10), new MeshStandardMaterial({ color: 0x3a1832, roughness: 0.6 }));
+    hood.position.y = 1.55;
+    const implant = new Mesh(new TorusGeometry(0.36, 0.05, 6, 20), new MeshBasicMaterial({ color: 0xff2d95 }));
+    implant.position.y = 1.85;
+    implant.rotation.x = Math.PI / 2;
+    const beacon = new Mesh(
+      new CylinderGeometry(0.25, 0.25, 26, 8, 1, true),
+      new MeshBasicMaterial({ color: 0xff2d95, transparent: true, opacity: 0.3, blending: AdditiveBlending, depthWrite: false }),
+    );
+    beacon.position.y = 14;
+    this.runner.add(coat, hood, implant, beacon);
+    this.runner.visible = state.runner !== null;
+    this.scene.add(this.runner);
     this.aimLine = new Mesh(
       new BoxGeometry(0.06, 0.02, 1),
       new MeshBasicMaterial({ color: 0x35f2ff, transparent: true, opacity: 0.35, blending: AdditiveBlending, depthWrite: false }),
@@ -264,6 +282,15 @@ export class FieldView {
       mesh.visible = !p.taken;
       mesh.rotation.y = reducedMotion ? 0 : now * 2 + i;
     });
+    if (state.runner) {
+      const r = state.runner;
+      const [rx, rz] = toWorld(r.prevX + (r.x - r.prevX) * alpha, r.prevY + (r.y - r.prevY) * alpha);
+      this.runner.position.set(rx, 0, rz);
+      // Out of breath: the figure bends over; once reset, the implant ring goes out.
+      this.runner.rotation.x = r.status === 'fleeing' ? 0 : 0.35;
+      (this.runner.children[2] as Mesh).visible = r.status !== 'reset';
+      (this.runner.children[3] as Mesh).visible = r.status !== 'reset';
+    }
     const extractOpen = state.objective === 'salvage' && state.shards >= state.shardGoal;
     this.goal.visible = extractOpen;
     if (extractOpen) {

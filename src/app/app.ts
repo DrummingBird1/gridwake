@@ -46,6 +46,9 @@ import {
   loadout,
   withAssist,
   maxLevel,
+  buyPaint,
+  PAINT_COST,
+  PAINT_IDS,
   missionReward,
   nextCost,
   selectVan,
@@ -112,6 +115,7 @@ type Run =
 
 const FINISH_LINGER_SECONDS = 1.4;
 const MAX_FRAME_SECONDS = 0.25;
+const SOLVARIS_URL = 'https://solvaris-website.pages.dev/projects/gridwake/';
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string): HTMLElementTagNameMap[K] {
   const el = document.createElement(tag);
@@ -215,6 +219,9 @@ export function startApp(root: HTMLElement): void {
   /** Touch controls for the running mode (created once input exists). */
   let touchControls: TouchControls | null = null;
   let scheme: TouchScheme | null = null;
+  /** Photo mode: paused, with the menu, HUD and controls hidden over the frozen frame. */
+  let photoMode = false;
+  let worldOnScreen = false;
   /** Show the on-screen controls on touch devices, or after the first touch. */
   const showTouch = (): void => {
     const touchFirst = (globalThis.matchMedia?.('(pointer: coarse)').matches ?? false) || input.pointerType === 'touch';
@@ -342,6 +349,7 @@ export function startApp(root: HTMLElement): void {
     }
     world.hidden = !usesWorld;
     modeLayer.hidden = usesWorld;
+    worldOnScreen = usesWorld;
     const next = schemeFor(which);
     scheme = next;
     applyScheme(input.touch, next);
@@ -382,6 +390,8 @@ export function startApp(root: HTMLElement): void {
   };
 
   const leaveMode = (): void => {
+    photoMode = false;
+    worldOnScreen = false;
     host.exit();
     scheme = null;
     input.touch.clear();
@@ -482,6 +492,7 @@ export function startApp(root: HTMLElement): void {
       { kind: 'button', label: t('menu.settings'), activate: () => menu.push(settingsScreen) },
       { kind: 'button', label: t('menu.save'), activate: () => menu.push(saveScreen) },
       { kind: 'button', label: t('menu.licenses'), activate: () => menu.push(licensesScreen) },
+      { kind: 'button', label: t('menu.about'), activate: () => menu.push(aboutScreen) },
       {
         kind: 'button',
         label: t('menu.otherLanguage'),
@@ -489,7 +500,7 @@ export function startApp(root: HTMLElement): void {
         activate: () => updateSettings({ ...save.settings, language: tr.lang === 'he' ? 'en' : 'he' }),
       },
     ],
-    notes: [render ? t('menu.navHint') : t('error.webgl')],
+    notes: [render ? t('menu.navHint') : t('error.webgl'), t('app.aiNote')],
   });
 
   const trustLevel = (): string => {
@@ -833,7 +844,7 @@ export function startApp(root: HTMLElement): void {
     id: 'credits',
     title: t('credits.title'),
     subtitle: t('app.tagline'),
-    body: [t('credits.line1'), t('credits.line2')],
+    body: [t('credits.line1'), t('credits.line2'), t('app.aiNote')],
     items: [
       { kind: 'button', label: t('credits.toHub'), activate: toHub },
       { kind: 'button', label: t('hub.mainMenu'), activate: toMainMenu },
@@ -876,11 +887,20 @@ export function startApp(root: HTMLElement): void {
         activate: () => purchase(buyUpgrade(save.garage, u)),
       };
     });
+    const paints: MenuItem[] = PAINT_IDS.map((p) => {
+      const name = t(`garage.paint.${p}` as MessageKey);
+      return {
+        kind: 'button',
+        label: g.paint === p ? t('garage.paintCurrent', { name }) : t('garage.paintBuy', { name, cost: PAINT_COST }),
+        disabled: g.paint === p,
+        activate: () => purchase(buyPaint(save.garage, p)),
+      };
+    });
     return {
       id: 'garage',
       title: t('garage.title'),
       subtitle: t('garage.credits', { credits: g.credits }),
-      items: [...vans, ...upgrades, { kind: 'button', label: t('common.back'), activate: () => menu.pop() }],
+      items: [...vans, ...upgrades, ...paints, { kind: 'button', label: t('common.back'), activate: () => menu.pop() }],
       notes: [t('garage.hint')],
       back: () => menu.pop(),
     };
@@ -959,6 +979,17 @@ export function startApp(root: HTMLElement): void {
     title: t('licenses.title'),
     body: [t('licenses.original'), t('licenses.three', { version: `0.${REVISION}.0` }), t('licenses.file')],
     items: [{ kind: 'button', label: t('common.back'), activate: () => menu.pop() }],
+    back: () => menu.pop(),
+  });
+
+  const aboutScreen: ScreenFactory = () => ({
+    id: 'about',
+    title: t('about.title'),
+    body: [t('about.saved'), t('about.sent'), t('about.delete')],
+    items: [
+      { kind: 'link', label: t('about.bySolvaris'), href: SOLVARIS_URL },
+      { kind: 'button', label: t('common.back'), activate: () => menu.pop() },
+    ],
     back: () => menu.pop(),
   });
 
@@ -1087,12 +1118,28 @@ export function startApp(root: HTMLElement): void {
     };
   };
 
+  const enterPhoto = (): void => {
+    if (phase !== 'paused') return;
+    photoMode = true;
+    menu.close();
+    hud.show(false);
+    toasts.show(t('photo.hint'));
+  };
+
+  const leavePhoto = (): void => {
+    if (!photoMode) return;
+    photoMode = false;
+    hud.show(true);
+    menu.open(pauseScreen);
+  };
+
   const pauseScreen: ScreenFactory = () => {
     const which = run;
     const items: MenuItem[] = [{ kind: 'button', label: t('pause.resume'), activate: resume }];
     if (which && which.kind !== 'training') {
       items.push({ kind: 'button', label: t('pause.restart'), activate: () => void start(which) });
     }
+    if (worldOnScreen) items.push({ kind: 'button', label: t('pause.photo'), activate: enterPhoto });
     items.push({ kind: 'button', label: t('pause.settings'), activate: () => menu.push(settingsScreen) });
     items.push(
       which?.kind === 'mission'
@@ -1161,6 +1208,9 @@ export function startApp(root: HTMLElement): void {
   // Audio may only start after a user gesture.
   const unlockAudio = (): void => audio.unlock();
   window.addEventListener('pointerdown', unlockAudio);
+  window.addEventListener('pointerdown', () => {
+    if (photoMode) leavePhoto();
+  });
   window.addEventListener('keydown', unlockAudio);
 
   window.addEventListener('blur', () => pause('focus'));
@@ -1205,7 +1255,12 @@ export function startApp(root: HTMLElement): void {
       }
     }
 
-    if (menu.visible && input.activeContext === 'menu') {
+    if (photoMode && input.activeContext === 'menu') {
+      // Any menu key or button leaves photo mode, back to the pause menu.
+      const actions = resolveActions(MENU_ACTIONS, MENU_BINDINGS, input.raw);
+      if (actions.pressed.confirm || actions.pressed.back) leavePhoto();
+      input.consumeEdges();
+    } else if (menu.visible && input.activeContext === 'menu') {
       const actions = resolveActions(MENU_ACTIONS, MENU_BINDINGS, input.raw);
       const handled = menu.handle({
         up: gates.up.update(actions.held.up, dt),

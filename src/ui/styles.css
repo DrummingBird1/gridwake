@@ -134,6 +134,7 @@ body {
   font: inherit;
   font-size: 1.1rem;
   text-align: start;
+  text-decoration: none;
   color: var(--text);
   background: rgb(255 255 255 / 0.03);
   border: 1px solid transparent;

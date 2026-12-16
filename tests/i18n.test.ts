@@ -34,6 +34,7 @@ describe('dictionaries', () => {
       'codex.helios.title',
       'codex.noga.title',
       'achievements.line.locked',
+      'about.bySolvaris',
     ]);
     for (const key of keys) {
       if (latinOnly.has(key)) continue;

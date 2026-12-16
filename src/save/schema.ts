@@ -11,7 +11,7 @@ import {
   type ModeKind,
 } from '../game/campaign';
 import { isQualitySetting } from '../game/quality';
-import { EMPTY_GARAGE, isUpgradeId, isVanId, maxLevel, VAN_IDS, type Garage, type UpgradeId, type VanId } from '../game/economy';
+import { EMPTY_GARAGE, isPaintId, isUpgradeId, isVanId, maxLevel, VAN_IDS, type Garage, type UpgradeId, type VanId } from '../game/economy';
 import { isJobId, type JobRecord, type JobRecords } from '../game/jobs';
 import {
   clampVolume,
@@ -25,7 +25,7 @@ import {
 
 export const SAVE_FORMAT = 'gridwake-save';
 /** Bump together with a migration in migrations.ts and a fixture in tests/fixtures. */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export interface Stats {
   readonly arenaVisits: number;
@@ -130,7 +130,7 @@ function normalizeGarage(raw: unknown): Garage {
   const owned = Array.isArray(raw.vans) ? raw.vans.filter(isVanId) : [];
   const vans: VanId[] = VAN_IDS.filter((v) => v === 'courier' || owned.includes(v));
   const van = isVanId(raw.van) && vans.includes(raw.van) ? raw.van : 'courier';
-  return { credits: count(raw.credits), upgrades, vans, van };
+  return { credits: count(raw.credits), upgrades, vans, van, paint: isPaintId(raw.paint) ? raw.paint : 'depot' };
 }
 
 function normalizeTutorial(raw: unknown): ModeKind[] {

@@ -33,6 +33,7 @@ import { buildCity, disposeTree, toWorld, type CityView } from '../../../kit/cit
 import { smoothing } from '../../../render/camera';
 import { CAR, type CarState } from '../sim/car';
 import type { Cell, PowerKind, PowerUp, Ramp } from '../sim/street';
+import { TrafficLightsView } from './traffic-lights';
 
 const BG = 0x070a16;
 const MAX_TRAFFIC = 16;
@@ -57,6 +58,8 @@ export interface DriveFrame {
   readonly shield: boolean;
   /** Van integrity 0..1, for smoke. */
   readonly integrity: number;
+  /** Simulation tick, for the traffic lights. */
+  readonly tick: number;
 }
 
 const POWER_COLOR: Readonly<Record<PowerKind, number>> = { shield: 0x5aa8ff, double: 0xffd24a, magnet: 0xc069ff };
@@ -119,6 +122,7 @@ export class DriveView {
   private readonly smoke: Array<{ mesh: Mesh<SphereGeometry, MeshBasicMaterial>; age: number; life: number; vx: number; vz: number }> = [];
   private smokeIndex = 0;
   private smokeTimer = 0;
+  private readonly signals: TrafficLightsView;
   private camYaw = 0;
   private camX = 0;
   private camZ = 0;
@@ -132,7 +136,7 @@ export class DriveView {
   private readonly position = new Vector3();
   private readonly up = new Vector3(0, 1, 0);
 
-  constructor(district: District, lights: number, frame: DriveFrame) {
+  constructor(district: District, lights: number, frame: DriveFrame, paint: { body: number; stripe: number } = { body: 0x2b3350, stripe: 0x35f2ff }) {
     this.camLimit = district.halfSize - 1.5;
     this.scene.background = new Color(BG);
     this.scene.fog = new FogExp2(BG, 0.0055 - lights * 0.0015);
@@ -141,9 +145,10 @@ export class DriveView {
     moon.position.set(-80, 120, 60);
     this.scene.add(moon);
     this.city = buildCity(district, lights);
+    this.signals = new TrafficLightsView(this.scene, district);
     this.scene.add(this.city.group);
 
-    this.van = buildVan(0x2b3350, 0x35f2ff);
+    this.van = buildVan(paint.body, paint.stripe);
     const lamp = new SpotLight(0xfff0d0, 60, 45, 0.55, 0.5, 1.6);
     lamp.position.set(0, 1.2, -2.0);
     lamp.target.position.set(0, 0, -14);
@@ -248,6 +253,7 @@ export class DriveView {
 
   update(frame: DriveFrame, alpha: number, now: number, reducedMotion: boolean): void {
     const car = frame.car;
+    this.signals.update(frame.tick);
     place(this.van, car, alpha);
     this.van.rotation.z = car.drifting && car.z === 0 ? Math.max(-0.08, Math.min(0.08, car.slip * Math.sign(car.speed) * 0.2)) : 0;
     this.shieldBubble.visible = frame.shield;

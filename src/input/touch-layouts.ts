@@ -8,7 +8,7 @@ import type { TouchLayout, TouchStick, TouchZone } from './touch';
 export type TouchScheme = 'drive' | 'combat' | 'arena' | 'defense' | 'board';
 
 /** Text key for a button's label (see touch.* in the dictionaries). */
-export type TouchLabel = 'boost' | 'drift' | 'dash' | 'charge' | 'reload' | 'swap' | 'pulse' | 'remove' | 'repair' | 'cycle' | 'ready';
+export type TouchLabel = 'boost' | 'drift' | 'radio' | 'dash' | 'charge' | 'reload' | 'swap' | 'pulse' | 'remove' | 'repair' | 'cycle' | 'ready';
 
 export interface TouchButton extends TouchZone<PlayAction> {
   readonly label: TouchLabel;
@@ -49,7 +49,11 @@ export const SCHEMES: Readonly<Record<TouchScheme, SchemeLayout>> = {
   // Left thumb steers (up is throttle, down is brake); right thumb boosts and drifts.
   drive: {
     sticks: [moveStick()],
-    buttons: [button('boost', 'primary', 'boost', 0.86, 0.6), button('drift', 'secondary', 'drift', 0.72, 0.74)],
+    buttons: [
+      button('boost', 'primary', 'boost', 0.86, 0.6),
+      button('drift', 'secondary', 'drift', 0.72, 0.74),
+      button('radio', 'swap', 'radio', 0.88, 0.32, 0.08),
+    ],
   },
   // Twin sticks: move on the left, aim on the right (pushing it far fires).
   combat: {

@@ -277,7 +277,9 @@ export function stepStreet(state: StreetState, w: StreetWorld, input: CarInput, 
 
   // Traffic drives; the player's car is one of the cars they keep a gap from.
   const cars = [car, ...state.traffic.map((d) => d.car), ...extra.map((d) => d.car)];
-  for (const driver of state.traffic) stepDriver(driver, w.graph, w.rng, w.world, cars);
+  const signals = { graph: w.graph, tick: state.ticks };
+  const queued = new Set(state.traffic.filter((d) => d.queued).map((d) => d.car));
+  for (const driver of state.traffic) stepDriver(driver, w.graph, w.rng, w.world, cars, null, signals, queued);
 
   // Contact and near-misses with traffic (skipped while flying over it).
   for (const driver of [...state.traffic, ...extra]) {

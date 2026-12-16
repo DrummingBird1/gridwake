@@ -164,7 +164,7 @@ describe('achievements', () => {
   });
 
   it('every achievement is reachable', () => {
-    const ids = ['job-delivery', 'job-chase', 'job-gates', 'call-sweep', 'call-salvage', 'shift-dawn', 'shift-dusk', 'breach-relay', 'breach-vault'];
+    const ids = ['job-delivery', 'job-chase', 'job-gates', 'call-sweep', 'call-salvage', 'call-runner', 'shift-dawn', 'shift-dusk', 'breach-relay', 'breach-vault'];
     const full = input({
       campaign: playThrough(0),
       arenaClears: 1,
@@ -174,7 +174,7 @@ describe('achievements', () => {
           { bestTicks: id === 'job-gates' ? GATE_MEDALS[0] * 60 : 5000, bestScore: id === 'breach-relay' ? BREACH_CLEAN_SCORE['breach-relay'] : 10, finishes: 1 },
         ]),
       ),
-      garage: { credits: 0, upgrades: Object.fromEntries(UPGRADE_IDS.map((u) => [u, UPGRADES[u].costs.length])), vans: ['courier', 'ridgeback', 'skimmer'], van: 'courier' },
+      garage: { credits: 0, upgrades: Object.fromEntries(UPGRADE_IDS.map((u) => [u, UPGRADES[u].costs.length])), vans: ['courier', 'ridgeback', 'skimmer'], van: 'courier', paint: 'depot' },
     });
     expect(earned(full)).toHaveLength(12);
   });
@@ -205,7 +205,7 @@ describe('save version 4', () => {
     const parsed = parseSaveText(fixture);
     expect(parsed.kind).toBe('ok');
     if (parsed.kind !== 'ok') return;
-    expect(parsed.data.garage).toEqual({ credits: 140, upgrades: { plating: 1, cloak: 1 }, vans: ['courier', 'skimmer'], van: 'skimmer' });
+    expect(parsed.data.garage).toEqual({ credits: 140, upgrades: { plating: 1, cloak: 1 }, vans: ['courier', 'skimmer'], van: 'skimmer', paint: 'depot' });
     expect(parsed.data.tutorial).toEqual(['drive', 'combat']);
     expect(parsed.data.campaign.choices['d2-route']).toBe('trust');
   });
@@ -217,7 +217,7 @@ describe('save version 4', () => {
       data: { garage: { credits: -5, upgrades: { plating: 9, rocket: 1 }, vans: ['hover'], van: 'skimmer' }, tutorial: ['drive', 'flying'] },
     });
     const parsed = parseSaveText(text);
-    expect(parsed.kind === 'ok' && parsed.data.garage).toEqual({ credits: 0, upgrades: { plating: 2 }, vans: ['courier'], van: 'courier' });
+    expect(parsed.kind === 'ok' && parsed.data.garage).toEqual({ credits: 0, upgrades: { plating: 2 }, vans: ['courier'], van: 'courier', paint: 'depot' });
     expect(parsed.kind === 'ok' && parsed.data.tutorial).toEqual(['drive']);
   });
 });
