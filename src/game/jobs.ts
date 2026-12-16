@@ -6,7 +6,7 @@ import type { CampaignProgress } from './campaign';
 export const DRIVE_JOBS = ['job-delivery', 'job-chase', 'job-gates'] as const;
 export type DriveJobId = (typeof DRIVE_JOBS)[number];
 /** On-foot field calls, opened by the market purge. */
-export const FIELD_CALLS = ['call-sweep', 'call-salvage'] as const;
+export const FIELD_CALLS = ['call-sweep', 'call-salvage', 'call-runner'] as const;
 export type FieldCallId = (typeof FIELD_CALLS)[number];
 /** Grid shifts at the substation yard, opened by holding the yard. */
 export const GRID_SHIFTS = ['shift-dawn', 'shift-dusk'] as const;

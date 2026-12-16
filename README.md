@@ -4,6 +4,8 @@ Neon city, 2087. The grid went dark. Bring it back.
 
 Gridwake is a story-driven 3D game that runs in the browser. You play Noga, a technician and courier, and work with ARIA, the city's mind, to light the city back up one district at a time. It is playable in English and Hebrew (right-to-left), with keyboard, mouse or gamepad.
 
+**AI:** built with the help of AI and reviewed by the developer.
+
 **Status:** the whole campaign is in the game, and automated bot tests play the missions to a win. Manual play-testing is still in progress. Touch controls for phones are new and have not been verified on a physical phone yet.
 
 ## What is in the game
@@ -71,8 +73,12 @@ The code, graphics and sound are original or generated in code. Any non-code ass
 
 Vercel deploys from its Git integration as before. Every push to the default branch also deploys to Cloudflare Pages (project `gridwake`) through `.github/workflows/cloudflare-pages.yml`, which builds the site and uploads `dist/`. The workflow needs the repository secrets `CLOUDFLARE_API_TOKEN` (permission "Cloudflare Pages: Edit") and `CLOUDFLARE_ACCOUNT_ID`; without them it builds and skips the upload.
 
+## Privacy and security
+
+Your save stays in your browser and the game itself sends nothing: see [`PRIVACY.md`](PRIVACY.md) ([Hebrew](PRIVACY.he.md)). To report a vulnerability, see [`SECURITY.md`](SECURITY.md).
+
 ## License
 
 Gridwake is released under the MIT License (see [`LICENSE`](LICENSE)). Three.js has its own MIT license; the build writes its text to `dist/licenses.txt`.
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
+[by Solvaris](https://solvaris-website.pages.dev/projects/gridwake/) · [More games, extensions and tools](https://solvaris-website.pages.dev/)

@@ -13,12 +13,13 @@ import { createHealth, isDown, tickHealth, type Health } from '../../../game/dam
 import { box, StaticWorld, type Box } from '../../../physics/collide';
 import { buildNavGrid, cellCentre, flowDirection, flowTo, isFree, type FlowField, type NavGrid } from '../../../physics/nav';
 import { blastDamage } from '../../../physics/occlusion';
+import { createRunner, RUNNER, stepRunner, type RunnerState } from './runner';
 
 export type WeaponId = 'beam' | 'scatter';
 export type EnemyKind = 'drone' | 'sentry' | 'brute';
 /** Field calls, plus the campaign's later purges, which use the same rules. */
-export type FieldCall = 'call-sweep' | 'call-salvage' | 'd2-purge' | 'd3-purge';
-export type FieldObjective = 'sweep' | 'salvage';
+export type FieldCall = 'call-sweep' | 'call-salvage' | 'call-runner' | 'd2-purge' | 'd3-purge';
+export type FieldObjective = 'sweep' | 'salvage' | 'runner';
 
 export const WEAPONS: Readonly<
   Record<WeaponId, { mag: number; reloadTicks: number; fireEvery: number; range: number; pellets: number; spread: number; damage: number }>
@@ -101,6 +102,8 @@ interface FieldVariant {
 export const FIELD_VARIANTS: Readonly<Record<FieldCall, FieldVariant>> = {
   'call-sweep': { objective: 'sweep', waves: SWEEP_WAVES, shards: 0, limitSeconds: 0 },
   'call-salvage': { objective: 'salvage', waves: [SALVAGE_GUARDS], shards: FIELD.shards, limitSeconds: FIELD.salvageLimitSeconds },
+  // Chase a runner with a corrupted implant until they stop, then reset it. A few machines get in the way.
+  'call-runner': { objective: 'runner', waves: [['drone', 'drone', 'sentry']], shards: 0, limitSeconds: RUNNER.limitSeconds },
   // The Exchange: memory shards across the trading floor, more guards.
   // M7 balance: one more shard (a bot finished five in 40 of 200 seconds at full health).
   'd2-purge': { objective: 'salvage', waves: [['drone', 'drone', 'drone', 'sentry', 'sentry', 'brute']], shards: 6, limitSeconds: 190 },
@@ -198,6 +201,8 @@ export interface FieldState {
   readonly objective: FieldObjective;
   readonly waves: readonly (readonly EnemyKind[])[];
   readonly shardGoal: number;
+  /** Runner calls: the person being chased; null otherwise. */
+  readonly runner: RunnerState | null;
   x: number;
   y: number;
   prevX: number;
@@ -300,6 +305,8 @@ export type FieldEvent =
   | 'trace-up'
   | 'reinforce'
   | 'extract-open'
+  | 'runner-spent'
+  | 'runner-reset'
   | 'done'
   | 'down';
 
@@ -368,6 +375,7 @@ export function createField(
     objective: variant.objective,
     waves: variant.waves,
     shardGoal: variant.shards,
+    runner: variant.objective === 'runner' ? createRunner(scatterPoints(rng, nav, 1, [start, ...pickups], RUNNER.startGap)[0] ?? spawns[0] ?? start) : null,
     x: start.x,
     y: start.y,
     prevX: start.x,
@@ -873,6 +881,11 @@ export function stepField(state: FieldState, w: FieldWorld, input: FieldInput): 
   if (seen) state.quiet = 0;
   else if (++state.quiet >= FIELD.traceQuietTicks) state.trace = Math.max(0, state.trace - FIELD.traceDecayPerSecond * dt);
 
+  // --- The runner ---
+  if (state.runner) {
+    for (const e of stepRunner(state.runner, w.nav, w.world, { x: state.x, y: state.y }, state.spawns)) events.push(e);
+  }
+
   // --- Pickups ---
   for (const p of state.pickups) {
     if (p.taken || Math.hypot(p.x - state.x, p.y - state.y) > FIELD.pickupRadius) continue;
@@ -904,7 +917,13 @@ export function stepField(state: FieldState, w: FieldWorld, input: FieldInput): 
 
   // --- Objectives ---
   const active = state.enemies.filter((e) => e.poweringDown === 0).length;
-  if (state.objective === 'sweep') {
+  if (state.objective === 'runner') {
+    if (state.runner?.status === 'reset') {
+      state.outcome = 'done';
+      events.push('done');
+      return events;
+    }
+  } else if (state.objective === 'sweep') {
     // Waves count; Trace reinforcements do not hold the sweep open.
     const waveLeft = state.enemies.filter((e) => !e.reinforcement).length;
     if (state.queue.length === 0 && waveLeft === 0) {

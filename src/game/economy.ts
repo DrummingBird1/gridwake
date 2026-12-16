@@ -30,14 +30,34 @@ export const VANS = {
 export type VanId = keyof typeof VANS;
 export const VAN_IDS = Object.keys(VANS) as VanId[];
 
+/** Van paint jobs: body and stripe colours. Repainting costs a little each time. */
+export const PAINTS = {
+  depot: { body: 0x2b3350, stripe: 0x35f2ff },
+  ember: { body: 0x4a1d12, stripe: 0xffb347 },
+  violet: { body: 0x2c1745, stripe: 0xc77dff },
+  jade: { body: 0x0f3b31, stripe: 0x4dffb8 },
+  ivory: { body: 0x8a8f9c, stripe: 0xffffff },
+  midnight: { body: 0x0b0d16, stripe: 0x5b7cff },
+} as const satisfies Readonly<Record<string, { body: number; stripe: number }>>;
+
+export type PaintId = keyof typeof PAINTS;
+export const PAINT_IDS = Object.keys(PAINTS) as PaintId[];
+export const PAINT_COST = 40;
+
+export function isPaintId(value: unknown): value is PaintId {
+  return typeof value === 'string' && Object.hasOwn(PAINTS, value);
+}
+
 export interface Garage {
   readonly credits: number;
   readonly upgrades: Readonly<Partial<Record<UpgradeId, number>>>;
   readonly vans: readonly VanId[];
   readonly van: VanId;
+  /** The van's paint (added in save version 7). */
+  readonly paint: PaintId;
 }
 
-export const EMPTY_GARAGE: Garage = { credits: 0, upgrades: {}, vans: ['courier'], van: 'courier' };
+export const EMPTY_GARAGE: Garage = { credits: 0, upgrades: {}, vans: ['courier'], van: 'courier', paint: 'depot' };
 
 export function isUpgradeId(value: unknown): value is UpgradeId {
   return typeof value === 'string' && Object.hasOwn(UPGRADES, value);
@@ -60,7 +80,7 @@ export function nextCost(garage: Garage, id: UpgradeId): number | null {
   return UPGRADES[id].costs[upgradeLevel(garage, id)] ?? null;
 }
 
-export type Purchase = { readonly ok: true; readonly garage: Garage } | { readonly ok: false; readonly reason: 'maxed' | 'owned' | 'credits' };
+export type Purchase = { readonly ok: true; readonly garage: Garage } | { readonly ok: false; readonly reason: 'maxed' | 'owned' | 'credits' | 'same' };
 
 export function buyUpgrade(garage: Garage, id: UpgradeId): Purchase {
   const cost = nextCost(garage, id);
@@ -76,6 +96,13 @@ export function buyVan(garage: Garage, id: VanId): Purchase {
   // Keep the canonical order of vans.
   const vans = VAN_IDS.filter((v) => v === id || garage.vans.includes(v));
   return { ok: true, garage: { ...garage, credits: garage.credits - cost, vans, van: id } };
+}
+
+/** Repaint the van: costs credits each time, and the current paint cannot be bought again. */
+export function buyPaint(garage: Garage, id: PaintId): Purchase {
+  if (garage.paint === id) return { ok: false, reason: 'same' };
+  if (garage.credits < PAINT_COST) return { ok: false, reason: 'credits' };
+  return { ok: true, garage: { ...garage, credits: garage.credits - PAINT_COST, paint: id } };
 }
 
 export function selectVan(garage: Garage, id: VanId): Garage {
@@ -107,6 +134,8 @@ export interface Loadout {
   readonly extraAlarm: number;
   /** Multiplier on time limits (assist mode). */
   readonly timeScale: number;
+  /** The van's colours. */
+  readonly paint: { readonly body: number; readonly stripe: number };
 }
 
 export function loadout(garage: Garage): Loadout {
@@ -125,6 +154,7 @@ export function loadout(garage: Garage): Loadout {
     extraScrap: 4 * level('scrap'),
     extraAlarm: level('cloak'),
     timeScale: 1,
+    paint: PAINTS[garage.paint],
   };
 }
 
@@ -140,6 +170,7 @@ export function withAssist(base: Loadout, on: boolean): Loadout {
     extraScrap: base.extraScrap + ASSIST.scrap,
     extraAlarm: base.extraAlarm + ASSIST.alarm,
     timeScale: ASSIST.time,
+    paint: base.paint,
   };
 }
 

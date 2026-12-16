@@ -15,6 +15,15 @@ import type { StreetWorld } from './sim/street';
 import type { StaticWorld } from '../../physics/collide';
 import { DriveView, type DriveFrame } from './view/drive-view';
 
+/** In-car radio: each station is one of the synthesized music moods, or off. */
+export const RADIO = [
+  { id: 'grid', mood: 'drive' },
+  { id: 'harbour', mood: 'hub' },
+  { id: 'overdrive', mood: 'finale' },
+  { id: 'night', mood: 'menu' },
+  { id: 'off', mood: 'off' },
+] as const;
+
 export type DriveScenario =
   | { readonly kind: 'run' }
   | { readonly kind: 'job'; readonly id: JobId; readonly traffic: number; readonly ghost: Ghost | null };
@@ -55,6 +64,9 @@ export class DriveMode implements GameMode<PlayFrame, MissionOutcome> {
   private lastInput: CarInput = { throttle: 0, brake: 0, steer: 0, handbrake: false, nitro: false };
   private paused = false;
   private pendingBump = 0;
+  private station = 0;
+  /** Ticks left to show the station name in the HUD. */
+  private stationShown = 0;
 
   constructor(
     private readonly ctx: ModeContext,
@@ -66,7 +78,7 @@ export class DriveMode implements GameMode<PlayFrame, MissionOutcome> {
     const timeScale = this.ctx.loadout.timeScale;
     if (this.scenario.kind === 'run') this.run = createRun(this.ctx.district, tune, timeScale);
     else this.job = createJob(this.scenario.id, this.ctx.district, { seed: this.ctx.seed, traffic: this.scenario.traffic, tune, timeScale });
-    this.view = new DriveView(this.ctx.district, this.ctx.lights, this.frame());
+    this.view = new DriveView(this.ctx.district, this.ctx.lights, this.frame(), this.ctx.loadout.paint);
     await this.ctx.host.renderer.compileAsync(this.view.scene, this.view.camera);
     this.ctx.music('drive');
   }
@@ -88,6 +100,7 @@ export class DriveMode implements GameMode<PlayFrame, MissionOutcome> {
         ramps: [],
         shield: false,
         integrity: healthFraction(s.health),
+        tick: s.ticks,
       };
     }
     const s = (this.job as { state: JobState }).state;
@@ -107,12 +120,20 @@ export class DriveMode implements GameMode<PlayFrame, MissionOutcome> {
       ramps: s.street.ramps,
       shield: s.street.active.shield > 0,
       integrity: healthFraction(s.street.health),
+      tick: s.street.ticks,
     };
   }
 
   step(frame: PlayFrame): MissionOutcome | undefined {
     const input = carInput(frame);
     this.lastInput = input;
+    if (frame.actions.pressed.swap) {
+      this.station = (this.station + 1) % RADIO.length;
+      this.stationShown = 150;
+      this.ctx.music((RADIO[this.station] as (typeof RADIO)[number]).mood);
+      this.ctx.sound('swap');
+    }
+    if (this.stationShown > 0) this.stationShown--;
     if (this.run) {
       const s = this.run.state;
       for (const event of stepRun(s, this.run.world, input)) {
@@ -165,7 +186,9 @@ export class DriveMode implements GameMode<PlayFrame, MissionOutcome> {
 
   private updateHud(frame: DriveFrame): void {
     const t = this.ctx.t;
-    const kmh = t('drive.speed', { kmh: Math.round(Math.abs(frame.car.speed) * 3.6) });
+    const speed = t('drive.speed', { kmh: Math.round(Math.abs(frame.car.speed) * 3.6) });
+    const station = RADIO[this.station] as (typeof RADIO)[number];
+    const kmh = this.stationShown > 0 ? `${speed} · ${t('radio.now', { name: t(`radio.${station.id}` as MessageKey) })}` : speed;
     const nitro: Meter = { label: t('drive.nitro'), value: frame.car.nitro / 100, tone: 'cool' };
     const integrity: Meter = { label: t('hud.integrity'), value: frame.integrity, tone: 'warm' };
     if (this.run) {

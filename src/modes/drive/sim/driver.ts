@@ -6,6 +6,7 @@ import { Rng } from '../../../core/rng';
 import { lanePoint, type RoadGraph } from '../../../content/roads';
 import type { StaticWorld } from '../../../physics/collide';
 import { createCar, stepCar, type CarInput, type CarState } from './car';
+import { axisOf, LIGHT_PERIOD, LIGHTS, signalAt, type Signals } from './lights';
 
 export type DriverStyle = 'traffic' | 'fleeing' | 'pursuer';
 
@@ -23,6 +24,8 @@ export interface Driver {
   waiting: number;
   /** Ticks left of ignoring other cars after waiting too long. */
   pushing: number;
+  /** Stopped for a light, or queued behind a car that is: waiting here is not a jam. */
+  queued: boolean;
 }
 
 export const DRIVER = {
@@ -57,7 +60,7 @@ export function createDriver(graph: RoadGraph, rng: Rng, id: number, from: numbe
   car.nitro = 0;
   const cruise =
     style === 'traffic' ? rng.range(DRIVER.trafficCruise[0], DRIVER.trafficCruise[1]) : style === 'fleeing' ? DRIVER.fleeCruise : DRIVER.pursueCruise;
-  return { id, car, style, from, to, cruise, chase: null, waiting: 0, pushing: 0 };
+  return { id, car, style, from, to, cruise, chase: null, waiting: 0, pushing: 0, queued: false };
 }
 
 /** Choose the next crossing after reaching `to`: never a U-turn unless it is a dead end. */
@@ -109,6 +112,9 @@ export function stepDriver(
   world: StaticWorld | null,
   others: readonly CarState[],
   avoid: { x: number; y: number } | null = null,
+  signals: Signals | null = null,
+  /** Cars that were queued at a light last tick. */
+  queuedCars: ReadonlySet<CarState> | null = null,
 ): number {
   const car = driver.car;
   const a = graph.nodes[driver.from];
@@ -136,9 +142,20 @@ export function stepDriver(
     const t = Math.max(0, remaining / DRIVER.cornerDistance);
     target = Math.min(target, DRIVER.cornerSpeed + (driver.cruise - DRIVER.cornerSpeed) * t);
   }
+  // Traffic stops at red (and at amber unless already at the line).
+  let atRed = false;
+  if (signals && driver.style === 'traffic') {
+    const signal = signalAt(to, axisOf(from, to), signals.tick);
+    const toLine = remaining - LIGHTS.stopLine;
+    if (signal !== 'green' && toLine > -1 && !(signal === 'amber' && toLine < LIGHTS.amberCommit)) {
+      target = Math.min(target, Math.max(0, toLine) * 1.1);
+      atRed = true;
+    }
+  }
   const fx = Math.sin(car.heading);
   const fy = Math.cos(car.heading);
   let heldUp = false;
+  let behindQueue = false;
   if (driver.pushing > 0) driver.pushing--;
   for (const other of others) {
     if (other === car || driver.pushing > 0) continue;
@@ -149,10 +166,15 @@ export function stepDriver(
     if (ahead > 0 && ahead < DRIVER.followGap + 6 && side < 2.4) {
       target = Math.min(target, Math.max(0, ahead - DRIVER.followGap) * 1.2);
       heldUp = true;
+      // A queue is a car ahead going the same way; two cars facing each other are a jam.
+      const sameWay = Math.sin(other.heading) * fx + Math.cos(other.heading) * fy > 0.7;
+      if (sameWay && queuedCars?.has(other)) behindQueue = true;
     }
   }
+  driver.queued = atRed || behindQueue;
+  // Waiting in a queue at a light is not a jam, so patience lasts a full light cycle longer there.
   if (heldUp && Math.abs(car.speed) < 1) {
-    if (++driver.waiting >= DRIVER.patienceTicks) {
+    if (++driver.waiting >= DRIVER.patienceTicks + (driver.queued ? LIGHT_PERIOD : 0)) {
       driver.waiting = 0;
       driver.pushing = DRIVER.pushTicks;
     }

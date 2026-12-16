@@ -11,6 +11,8 @@ export type MenuItem =
       readonly disabled?: boolean;
       readonly activate: () => void;
     }
+  /** Opens a web page in a new tab. */
+  | { readonly kind: 'link'; readonly label: string; readonly href: string }
   | { readonly kind: 'toggle'; readonly label: string; readonly value: string; readonly toggle: () => void }
   | {
       readonly kind: 'slider';
@@ -187,8 +189,14 @@ export class MenuView {
   }
 
   private renderItem(item: MenuItem, index: number): HTMLElement {
-    const el = document.createElement('button');
-    el.type = 'button';
+    const el = document.createElement(item.kind === 'link' ? 'a' : 'button');
+    if (el instanceof HTMLAnchorElement) {
+      if (item.kind === 'link') el.href = item.href;
+      el.target = '_blank';
+      el.rel = 'noopener';
+    } else {
+      el.type = 'button';
+    }
     el.className = `menu-item menu-item--${item.kind}`;
     el.tabIndex = -1;
     el.setAttribute('role', 'menuitem');
@@ -246,7 +254,9 @@ export class MenuView {
     });
     el.addEventListener('click', () => {
       this.focusIndex = index;
-      this.activate(index);
+      // A link opens itself on click; activate() clicks it for the keyboard and gamepad.
+      if (item.kind === 'link') this.sounds.confirm();
+      else this.activate(index);
     });
     return el;
   }
@@ -288,6 +298,8 @@ export class MenuView {
       }
       this.sounds.confirm();
       item.activate();
+    } else if (item.kind === 'link') {
+      this.itemElements[index]?.click();
     } else if (item.kind === 'toggle') {
       item.toggle();
       this.sounds.toggle();

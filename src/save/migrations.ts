@@ -27,6 +27,11 @@ export const MIGRATIONS: MigrationTable = {
     const settings = typeof data.settings === 'object' && data.settings !== null ? (data.settings as Record<string, unknown>) : {};
     return { ...data, settings: { ...settings, quality: 'auto' } };
   },
+  /** v6 -> v7 (M9): the van gets a paint, the depot's own. */
+  6: (data) => {
+    const garage = typeof data.garage === 'object' && data.garage !== null ? (data.garage as Record<string, unknown>) : {};
+    return { ...data, garage: { ...garage, paint: 'depot' } };
+  },
 };
 
 export type MigrationOutcome =
