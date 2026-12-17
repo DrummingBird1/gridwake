@@ -4,7 +4,7 @@
 
 Please do not publish details of a vulnerability in a public issue.
 
-Report it privately on GitHub: open the [Security tab](https://github.com/DrummingBird1/gridwake/security) of this repository and choose "Report a vulnerability". Include the browser and its version, the steps to reproduce, and what an attacker could do.
+Report it privately on GitHub: open the [Security tab](https://github.com/solvaris-studio/gridwake/security) of this repository and choose "Report a vulnerability". Include the browser and its version, the steps to reproduce, and what an attacker could do.
 
 This is a one-person project, so there is no guaranteed response time.
 
